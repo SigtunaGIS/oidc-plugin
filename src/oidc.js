@@ -25,6 +25,9 @@ function Oidc(options) {
   }
 
   function redirectToAuthorize() {
+    if (getParameterByName('code', window.location.search) === null) {
+      window.sessionStorage.setItem('oidc_return', window.location.search + window.location.hash);
+    }
     window.location = `${options.authorizeEndpoint}?state=${options.clientId}&redirectUrl=${options.redirectUrl}`;
   }
 
@@ -151,7 +154,9 @@ function Oidc(options) {
       //If there was a user in session storage
       if (queryStringCode) {
         await getTokensByCode(queryStringCode);
-        window.history.replaceState({}, document.title, window.location.pathname);
+        const returnTo = window.sessionStorage.getItem('oidc_return') || '';
+        window.sessionStorage.removeItem('oidc_return');
+        window.history.replaceState({}, document.title, window.location.pathname + returnTo);
         if (options.externalSessionUrl) {
           await refreshExternalSession();
         }
